@@ -1,4 +1,15 @@
+| Field | Value |
+| --- | --- |
+| Feature ID | F-sales-cpq-cart-001 |
+| App | Sales Cpq Cart |
+| App slug | `sales-cpq-cart` |
+| Module | Sales, CPQ, And Cart |
+| Source slice | [modules-and-features.md](../modules-and-features.md) |
+| Last refined | 2026-06-15 |
+| Refiner verdict | Build-ready |
+
 # Pre-Order Operational Checks Feature Specification
+
 
 Reviewed: 2026-06-07
 
@@ -339,3 +350,88 @@ Implementation notes:
 4. Operations owner has dashboards, queues, alerts, runbooks, replay/reconciliation procedures, SLA/OLA measures, and ownership model ready for sales operations, CPQ operations, channel operations, dealer management, and commercial assurance.
 5. Data owner has confirmed source authority, app-owned fields, related entity references, projection/data-product behavior, lineage, retention, legal hold, and reporting measures for opportunity/qualification/quote/cart/channel attribution context.
 6. Compliance and security owners have approved offer disclosure, discount approval, KYC/eIDV, fair credit treatment, PCI avoidance for payment data, e-signature evidence, channel/dealer entitlement, privacy, accessibility, localization, tenant isolation, and data residency controls, evidence retention, masking, tenant/data-residency enforcement, and privileged-action review.
+
+
+## Build-Ready Refinement (2026-06-15)
+
+Header added at the top of this file. The 8 build-ready sections below synthesise content from the existing 19-section narrative and are the contract `tmf-dev-task-planner` reads. Source citations are inline.
+
+## Persona & decision
+
+- Not applicable — feature has no separate persona (single shared workflow).
+
+## Lifecycle ownership
+
+- This app owns the lifecycle state of the planning record listed in the source `## Telecom Objects And Decision Rights`. The state machine is recorded in the suite's `## Core Workflows` (Trigger, Validation, Orchestration, Exception, Completion). The app references — never masters — customer, product, order, billing, usage, sales, serviceability, inventory, resource, build, and ERP data.
+- Source: [features/<this>.md §Telecom Objects And Decision Rights | anchor: lifecycle-owner] | [features/<this>.md §Core Workflows | anchor: lifecycle-states]
+
+## TMF fit
+
+- TMF API baseline for this app: TMF679, TMF645, TMF680, TMF648, TMF663, TMF699, TMF668, TMF651, TMF622, TMF678, TMF736, TMF737, TMF738.
+- Conforms to TMF-style id/href/relatedParty/event envelope; extension APIs declared explicitly when TMF does not cover the planning lifecycle.
+- Source: [planning/suite-details/tmf-api-ddl-reviews/sales-cpq-cart.md | anchor: tmf-fit]
+
+## Data fit
+
+- Owns schema `sales_cpq_cart`; the V001 migration lists the owned tables: `sales_opportunity`, `channel_attribution`, `commission_trigger_context`, `offering_qualification`, `recommendation_usage`, `quote`, `quote_item_snapshot`, `shopping_cart`, `cart_item_snapshot`, `event_outbox`.
+- Source: [database/postgres/suites/ts_bss_commercial/V001__create_app_schemas_and_starter_tables.sql §schema | anchor: schema-list]
+
+## Path coverage
+
+- Happy path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Assisted path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Automated path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Exception path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Bulk path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Historical path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Multi-tenant path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Regulatory path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Source: [features/<this>.md §Edge Cases | anchor: paths] | [features/<this>.md §Missing Use Cases And Scenarios | anchor: paths]
+
+## UI implications
+
+- Pages / workbenches (per the app's `Required app screens / workbenches` block in `dev-tasks/development-task-tracker.md`):
+  - (No workbench list captured in the app tracker; reuse the app's primary workbench route under `/strategy-investment-capacity/<app>/`.)
+- States (inline): empty, loading, error, no-permission, stale, masked, legal-hold.
+- Accessibility, keyboard, density, and light/dark theme follow the suite `telcosuite-ui-design-system` plus `ts-shared-ui-design-system`.
+- Source: [development-task-tracker.md §Required app screens/workbenches | anchor: screens] | [telcosuite-ui-design-system.md | anchor: ux-baseline]
+
+## Acceptance & tests
+
+- AC1 (AC-pre-order-operational-checks-01-01): Given a permitted Sales representative has valid opportunity/qualification/quote/cart/channel attribution context, when they complete intake and ownership for pre-order operational checks, then the app validates customer/account authority, product offering eligibility, serviceability, stock, appointment availability, price and discount approval, credit/deposit decision, fraud/KYC hold, contract term, channel/dealer entitlement, and commission attribution and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC2 (AC-pre-order-operational-checks-01-02): Given pre-order operational checks needs manual review, when a persona resolves missing data, approval, or policy conflict in intake and ownership, then the app shows the blocking customer, catalog, serviceability, risk, billing, order, inventory, field, partner, e-signature, and commission dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC3 (AC-pre-order-operational-checks-01-03): Given an API consumer or event submits pre-order operational checks data for intake and ownership, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC4 (AC-pre-order-operational-checks-01-04): Given validation, downstream response, or compliance control fails during intake and ownership, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC5 (AC-pre-order-operational-checks-01-05): Given intake and ownership is ready to close for pre-order operational checks, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC6 (AC-pre-order-operational-checks-02-01): Given a permitted Sales representative has valid opportunity/qualification/quote/cart/channel attribution context, when they complete validation and policy control for pre-order operational checks, then the app validates customer/account authority, product offering eligibility, serviceability, stock, appointment availability, price and discount approval, credit/deposit decision, fraud/KYC hold, contract term, channel/dealer entitlement, and commission attribution and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC7 (AC-pre-order-operational-checks-02-02): Given pre-order operational checks needs manual review, when a persona resolves missing data, approval, or policy conflict in validation and policy control, then the app shows the blocking customer, catalog, serviceability, risk, billing, order, inventory, field, partner, e-signature, and commission dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC8 (AC-pre-order-operational-checks-02-03): Given an API consumer or event submits pre-order operational checks data for validation and policy control, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC9 (AC-pre-order-operational-checks-02-04): Given validation, downstream response, or compliance control fails during validation and policy control, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC10 (AC-pre-order-operational-checks-02-05): Given validation and policy control is ready to close for pre-order operational checks, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC11 (AC-pre-order-operational-checks-03-01): Given a permitted Sales representative has valid opportunity/qualification/quote/cart/channel attribution context, when they complete cross-app orchestration for pre-order operational checks, then the app validates customer/account authority, product offering eligibility, serviceability, stock, appointment availability, price and discount approval, credit/deposit decision, fraud/KYC hold, contract term, channel/dealer entitlement, and commission attribution and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC12 (AC-pre-order-operational-checks-03-02): Given pre-order operational checks needs manual review, when a persona resolves missing data, approval, or policy conflict in cross-app orchestration, then the app shows the blocking customer, catalog, serviceability, risk, billing, order, inventory, field, partner, e-signature, and commission dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC13 (AC-pre-order-operational-checks-03-03): Given an API consumer or event submits pre-order operational checks data for cross-app orchestration, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC14 (AC-pre-order-operational-checks-03-04): Given validation, downstream response, or compliance control fails during cross-app orchestration, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC15 (AC-pre-order-operational-checks-03-05): Given cross-app orchestration is ready to close for pre-order operational checks, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC16 (AC-pre-order-operational-checks-04-01): Given a permitted Sales representative has valid opportunity/qualification/quote/cart/channel attribution context, when they complete exception and compensation for pre-order operational checks, then the app validates customer/account authority, product offering eligibility, serviceability, stock, appointment availability, price and discount approval, credit/deposit decision, fraud/KYC hold, contract term, channel/dealer entitlement, and commission attribution and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC17 (AC-pre-order-operational-checks-04-02): Given pre-order operational checks needs manual review, when a persona resolves missing data, approval, or policy conflict in exception and compensation, then the app shows the blocking customer, catalog, serviceability, risk, billing, order, inventory, field, partner, e-signature, and commission dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC18 (AC-pre-order-operational-checks-04-03): Given an API consumer or event submits pre-order operational checks data for exception and compensation, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC19 (AC-pre-order-operational-checks-04-04): Given validation, downstream response, or compliance control fails during exception and compensation, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC20 (AC-pre-order-operational-checks-04-05): Given exception and compensation is ready to close for pre-order operational checks, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC21 (AC-pre-order-operational-checks-05-01): Given a permitted Sales representative has valid opportunity/qualification/quote/cart/channel attribution context, when they complete reporting and closure for pre-order operational checks, then the app validates customer/account authority, product offering eligibility, serviceability, stock, appointment availability, price and discount approval, credit/deposit decision, fraud/KYC hold, contract term, channel/dealer entitlement, and commission attribution and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC22 (AC-pre-order-operational-checks-05-02): Given pre-order operational checks needs manual review, when a persona resolves missing data, approval, or policy conflict in reporting and closure, then the app shows the blocking customer, catalog, serviceability, risk, billing, order, inventory, field, partner, e-signature, and commission dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC23 (AC-pre-order-operational-checks-05-03): Given an API consumer or event submits pre-order operational checks data for reporting and closure, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC24 (AC-pre-order-operational-checks-05-04): Given validation, downstream response, or compliance control fails during reporting and closure, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC25 (AC-pre-order-operational-checks-05-05): Given reporting and closure is ready to close for pre-order operational checks, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- Proved by: unit, contract, integration, E2E, accessibility, security, performance, event-replay, and migration tests, with the suite gap-review closure addendum scenarios as mandatory cases when present.
+- Source: [features/<this>.md §Acceptance Criteria | anchor: ac-list]
+
+## Dependencies & release gate
+
+- Depends on: dev-tasks tracker `Required app screens/workbenches` block; the suite's P01 foundation tasks; cross-app TMF and event contracts listed under `## API, Event, And Data Requirements`.
+- Out of scope:
+  - Cross-app reconciliation
+  - Detailed engineering design
+  - Detailed build execution
+- Release gate: MVP requires header table + 8 build-ready sections + ≥ 3 ACs; Beta requires at least one source-cited path-coverage bullet per path keyword; GA requires that the negative scenarios and edge cases above are covered by automated tests in `validate_dev_tasks.py`.
+- Source: [development-task-tracker.md | anchor: release-gate]
